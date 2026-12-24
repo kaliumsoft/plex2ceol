@@ -504,9 +504,11 @@ func (s *server) stream(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	ctx, cancel := context.WithCancel(r.Context())
+	defer cancel()
 	started := time.Now()
 	slog.Info("audio stream requested", "track", track.ID, "range", r.Header.Get("Range"), "transcoded", track.Transcoded)
-	resp, err := s.plex.Stream(r.Context(), track, r.Header.Get("Range"), r.Header.Get("If-Range"))
+	resp, err := s.plex.Stream(ctx, track, r.Header.Get("Range"), r.Header.Get("If-Range"))
 	if err != nil {
 		if r.Context().Err() == nil {
 			slog.Warn("stream failed", "track", track.ID, "error", err)
@@ -529,7 +531,9 @@ func (s *server) stream(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	w.WriteHeader(resp.StatusCode)
-	bytes, err := io.Copy(w, resp.Body)
+	bytes, err := copyAudio(ctx, w, resp, track.ID, !track.Transcoded, func(ctx context.Context, rangeHeader, ifRange string) (*http.Response, error) {
+		return s.plex.Stream(ctx, track, rangeHeader, ifRange)
+	})
 	slog.Info("audio stream finished", "track", track.ID, "status", resp.StatusCode, "bytes", bytes, "expected_bytes", resp.ContentLength, "elapsed", time.Since(started), "canceled", r.Context().Err() != nil)
 	if err != nil {
 		slog.Warn("audio stream interrupted", "track", track.ID, "bytes", bytes, "error", err, "canceled", r.Context().Err() != nil)

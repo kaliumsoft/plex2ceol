@@ -21,6 +21,15 @@ to off after an app restart.
 
 The queue and the play history are kept, so they are still there after a restart.
 
+Audio downloads read ahead into an 8 MiB queue in memory per active stream,
+starting delivery after the first 1 MiB (or the end of a shorter track).
+Interrupted direct-play downloads resume from the last received byte, with up to
+three resume attempts. Plex must return the exact requested byte range.
+Transcoded downloads are buffered too, but cannot be resumed safely by byte range.
+
+Docker Compose is the primary installation method. An optional
+[Home Assistant app](DOCS.md) is available for Home Assistant OS / Hass.io.
+
 ## Quick start
 
 You need Docker with Compose, a Plex Media Server and a CEOL on the same network.

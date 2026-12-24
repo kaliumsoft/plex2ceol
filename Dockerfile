@@ -14,6 +14,11 @@ FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /plex2ceol /plex2ceol
 # Owned by the app's user; a new named volume mounted here inherits that.
 COPY --from=build --chown=65532:65532 /data /data
+# Supervisor supplies BUILD_VERSION and mounts root-owned /data.
+# Standalone builds keep the nonroot user.
+ARG BUILD_VERSION
+ARG APP_USER=${BUILD_VERSION:+0:0}
+USER ${APP_USER:-65532:65532}
 ENV DB_PATH=/data/plex2ceol.db
 EXPOSE 6060
 HEALTHCHECK CMD ["/plex2ceol", "-healthcheck"]
