@@ -84,3 +84,12 @@ The workflow also publishes the normal nonroot image as
 and both architectures. Only the Home Assistant variant receives `BUILD_VERSION`
 and runs as root for its `/data` mount. Each variant has its own build cache.
 Compose continues to build locally by default and does not depend on GHCR.
+
+## Kaliumsoft Home Assistant theme
+
+The optional theme is in [`themes/kaliumsoft.yaml`](themes/kaliumsoft.yaml).
+To install it, copy that file into the Home Assistant `themes` directory, then
+add `frontend: themes: !include_dir_merge_named themes` to `configuration.yaml`
+(or merge the theme folder into your existing theme include). Restart Home
+Assistant, open your profile, and select **Kaliumsoft** under Theme. It follows
+the system's light or dark appearance.
