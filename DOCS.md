@@ -18,6 +18,9 @@ Home Assistant Container users should use Docker Compose instead.
    or set it to `http://HOME_ASSISTANT_LAN_IP:6060` if needed.
 6. Save, start the app, and select Open Web UI. Enable Start on boot if wanted.
 
+If the repository was added before a metadata update, use the app store menu
+to check for updates, then reload the store.
+
 The app supports amd64 and aarch64. It uses host networking for UPnP discovery
 and for the CEOL to fetch audio. TCP port 6060 must be free. Avoid running the
 Compose player and this app against the same CEOL at the same time.

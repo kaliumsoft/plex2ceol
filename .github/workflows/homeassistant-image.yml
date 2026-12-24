@@ -66,6 +66,9 @@ jobs:
               raise SystemExit('config.yaml must contain a quoted major.minor.patch version')
           base = 'ghcr.io/' + os.environ['REPOSITORY'].lower()
           image = base + os.environ['IMAGE_SUFFIX']
+          webui = re.search(r'^webui: "([^"]+)"$', config, re.MULTILINE)
+          if not webui or not re.fullmatch(r'https?://\[HOST\]:\[PORT:\d+\].*', webui[1]):
+              raise SystemExit('config.yaml webui must use [HOST] and [PORT:number] placeholders')
           if f'image: {base}-homeassistant' not in config:
               raise SystemExit('config.yaml image must match the published package')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:

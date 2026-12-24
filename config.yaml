@@ -14,7 +14,7 @@ boot: manual
 host_network: true
 # Pass string options as environment variables to the standalone image.
 legacy: true
-webui: "http://[HOST]:6060"
+webui: "http://[HOST]:[PORT:6060]"
 watchdog: "http://[HOST]:6060/healthz"
 options:
   PLEX_URL: ""
