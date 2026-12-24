@@ -79,6 +79,22 @@ func serve() error {
 	if err != nil {
 		return err
 	}
+	defer ln.Close()
+	servers := []*http.Server{srv}
+	listeners := []net.Listener{ln}
+	if cfg.IngressListen != "" {
+		ingress := &http.Server{Addr: cfg.IngressListen, Handler: server.Ingress(px, pl, web), ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute}
+		iln, err := net.Listen("tcp", cfg.IngressListen)
+		if err != nil {
+			return fmt.Errorf("ingress listener: %w", err)
+		}
+		defer iln.Close()
+		servers = append(servers, ingress)
+		listeners = append(listeners, iln)
+	}
+	for _, server := range servers {
+		defer server.Close()
+	}
 	ran := make(chan struct{})
 	go func() { pl.Run(ctx); close(ran) }()
 	// Runs after the server has stopped taking commands, so none is lost.
@@ -88,9 +104,12 @@ func serve() error {
 		pl.Flush()
 	}()
 	go px.Watch(ctx, 10*time.Second)
-	failed := make(chan error, 1)
-	go func() { failed <- srv.Serve(ln) }()
-	slog.Info("listening", "address", cfg.Listen)
+	failed := make(chan error, len(servers))
+	for i, server := range servers {
+		listener := listeners[i]
+		go func() { failed <- server.Serve(listener) }()
+		slog.Info("listening", "address", server.Addr, "ingress", i > 0)
+	}
 
 	select {
 	case err := <-failed:
@@ -99,11 +118,15 @@ func serve() error {
 	}
 	sctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	err = srv.Shutdown(sctx)
-	if errors.Is(err, context.DeadlineExceeded) {
-		return srv.Close() // streams still open
+	var shutdownErr error
+	for _, server := range servers {
+		err := server.Shutdown(sctx)
+		if errors.Is(err, context.DeadlineExceeded) {
+			err = server.Close()
+		}
+		shutdownErr = errors.Join(shutdownErr, err)
 	}
-	return err
+	return shutdownErr
 }
 
 func healthcheck() error {

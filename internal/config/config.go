@@ -13,12 +13,13 @@ import (
 const defaultCEOLPort = "60006"
 
 type Config struct {
-	PlexURL   string
-	PlexToken string
-	CEOLHost  string // host:port, empty means SSDP discovery
-	PublicURL string // empty means derived from the route to the CEOL
-	Listen    string
-	DBPath    string
+	IngressListen string // optional Supervisor-only listener, disabled by default
+	PlexURL       string
+	PlexToken     string
+	CEOLHost      string // host:port, empty means SSDP discovery
+	PublicURL     string // empty means derived from the route to the CEOL
+	Listen        string
+	DBPath        string
 }
 
 // Load reports every invalid variable at once. No message contains a value of PLEX_TOKEN.
@@ -55,6 +56,12 @@ func Load(getenv func(string) string) (Config, error) {
 	fail("CEOL_HOST", err)
 	c.PublicURL, err = baseURL(getenv("PUBLIC_URL"))
 	fail("PUBLIC_URL", err)
+	c.IngressListen = getenv("INGRESS_LISTEN")
+	if c.IngressListen != "" {
+		if _, err := Listen(func(string) string { return c.IngressListen }); err != nil {
+			fail("INGRESS_LISTEN", err)
+		}
+	}
 	c.Listen, err = Listen(getenv)
 	if err != nil {
 		errs = append(errs, err)

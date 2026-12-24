@@ -67,7 +67,7 @@ jobs:
           base = 'ghcr.io/' + os.environ['REPOSITORY'].lower()
           image = base + os.environ['IMAGE_SUFFIX']
           webui = re.search(r'^webui: "([^"]+)"$', config, re.MULTILINE)
-          if not webui or not re.fullmatch(r'https?://\[HOST\]:\[PORT:\d+\].*', webui[1]):
+          if 'ingress: true' not in config and (not webui or not re.fullmatch(r'https?://\[HOST\]:\[PORT:\d+\].*', webui[1])):
               raise SystemExit('config.yaml webui must use [HOST] and [PORT:number] placeholders')
           if f'image: {base}-homeassistant' not in config:
               raise SystemExit('config.yaml image must match the published package')

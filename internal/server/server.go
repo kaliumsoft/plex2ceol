@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"math/rand/v2"
+	"net"
 	"net/http"
 	"slices"
 	"strconv"
@@ -31,6 +32,28 @@ type server struct {
 }
 
 func New(px *plex.Client, pl *player.Player, web fs.FS) http.Handler {
+	cop := http.NewCrossOriginProtection()
+	cop.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		writeError(w, http.StatusForbidden, "cross-origin request refused")
+	}))
+	return cop.Handler(routes(px, pl, web))
+}
+
+// Ingress accepts authenticated requests only from Supervisor's ingress proxy.
+// Direct LAN requests keep New's cross-origin protection on the normal port.
+func Ingress(px *plex.Client, pl *player.Player, web fs.FS) http.Handler {
+	handler := routes(px, pl, web)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host, _, err := net.SplitHostPort(r.RemoteAddr)
+		if err != nil || host != "172.30.32.2" {
+			http.Error(w, "Supervisor ingress only", http.StatusForbidden)
+			return
+		}
+		handler.ServeHTTP(w, r)
+	})
+}
+
+func routes(px *plex.Client, pl *player.Player, web fs.FS) http.Handler {
 	s := &server{px, pl}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(http.ResponseWriter, *http.Request) {})
@@ -61,11 +84,7 @@ func New(px *plex.Client, pl *player.Player, web fs.FS) http.Handler {
 	mux.HandleFunc("GET /art/playlist/{id}", art(s.plex.PlaylistArt))
 	mux.Handle("GET /", http.FileServerFS(web))
 
-	cop := http.NewCrossOriginProtection()
-	cop.SetDenyHandler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		writeError(w, http.StatusForbidden, "cross-origin request refused")
-	}))
-	return cop.Handler(mux)
+	return mux
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

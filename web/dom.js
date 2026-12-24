@@ -52,7 +52,7 @@ export function setCover(box, id) {
   if (!box.querySelector('svg')) box.append(icon('disc'));
   if (!id) return;
   const img = h('img', { alt: '', loading: 'lazy', decoding: 'async', onerror: () => img.remove() });
-  img.src = `/art/${id.split('/').map(encodeURIComponent).join('/')}`;
+  img.src = `art/${id.split('/').map(encodeURIComponent).join('/')}`;
   box.append(img);
 }
 
@@ -76,7 +76,7 @@ export async function api(path, { method = 'GET', body, signal, timeout = 60000 
   const limit = AbortSignal.timeout(timeout);
   let response, data;
   try {
-    response = await fetch(path, {
+    response = await fetch(path.replace(/^\//, ''), {
       method,
       signal: signal ? AbortSignal.any([signal, limit]) : limit,
       headers: body ? { 'Content-Type': 'application/json' } : {},

@@ -28,6 +28,8 @@ func TestLoad(t *testing.T) {
 		{name: "url as host", key: "CEOL_HOST", value: "http://10.0.0.5", wantErr: "CEOL_HOST"},
 		{name: "bad port", key: "CEOL_HOST", value: "ceol:99999", wantErr: "CEOL_HOST"},
 		{name: "bad public", key: "PUBLIC_URL", value: "10.0.0.2", wantErr: "PUBLIC_URL"},
+		{name: "ingress", key: "INGRESS_LISTEN", value: ":8099", check: func(c Config) bool { return c.IngressListen == ":8099" }},
+		{name: "bad ingress", key: "INGRESS_LISTEN", value: "broken", wantErr: "INGRESS_LISTEN"},
 		{name: "bad listen", key: "LISTEN", value: "6060", wantErr: "LISTEN"},
 	}
 	for _, tt := range tests {

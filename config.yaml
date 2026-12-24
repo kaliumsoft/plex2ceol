@@ -1,6 +1,6 @@
 # Optional Home Assistant app metadata. Docker Compose remains the main setup.
 name: plex2ceol
-version: "0.1.0"
+version: "0.1.1"
 slug: plex2ceol
 image: ghcr.io/kaliumsoft/plex2ceol-homeassistant
 description: Play Plex music on a Denon CEOL with a web remote and persistent queue
@@ -14,7 +14,12 @@ boot: manual
 host_network: true
 # Pass string options as environment variables to the standalone image.
 legacy: true
-webui: "http://[HOST]:[PORT:6060]"
+ingress: true
+ingress_port: 8099
+panel_title: plex2ceol
+panel_icon: mdi:music
+environment:
+  INGRESS_LISTEN: ":8099"
 watchdog: "http://[HOST]:6060/healthz"
 options:
   PLEX_URL: ""

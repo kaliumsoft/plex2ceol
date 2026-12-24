@@ -16,7 +16,8 @@ Home Assistant Container users should use Docker Compose instead.
 5. Optionally set `CEOL_HOST` to the CEOL's IP address or hostname. Leave it
    empty for UPnP discovery. Leave `PUBLIC_URL` empty for automatic selection,
    or set it to `http://HOME_ASSISTANT_LAN_IP:6060` if needed.
-6. Save, start the app, and select Open Web UI. Enable Start on boot if wanted.
+6. Save, start the app, and select Open Web UI. Enable Show in sidebar for direct
+   access from Home Assistant. Enable Start on boot if wanted.
 
 If the repository was added before a metadata update, use the app store menu
 to check for updates, then reload the store.
@@ -37,12 +38,20 @@ nonroot user. The app needs no Home Assistant API access or privileged mode.
 
 ## Web interface
 
-Open Web UI opens the player at `http://HOME_ASSISTANT_LAN_IP:6060`.
-This initial package uses a direct LAN web interface. It does not provide
-Home Assistant ingress, dashboard entities, or automation actions.
+Open Web UI embeds the player through Home Assistant ingress. It works with
+Home Assistant's HTTPS connection and login. Enable Show in sidebar on the app's
+Info page to add the music icon and plex2ceol entry. Existing installations must
+update to version 0.1.1 or later and restart the app.
 
-The player has no login. Anyone on your LAN who can reach port 6060 can control
-playback. Do not expose that port to the internet.
+Ingress uses TCP port 8099 on the host and accepts only Supervisor's proxy at
+`172.30.32.2`. The app uses host networking, so this port must be free. Port 6060
+remains available for CEOL audio downloads and the existing direct LAN interface.
+Browser API calls and artwork URLs are relative, so they work under the ingress
+path as well as the normal Docker Compose URL.
+
+The direct LAN interface at `http://HOME_ASSISTANT_LAN_IP:6060` still has no login.
+Do not expose port 6060 to the internet. This package does not create dashboard
+entities or automation actions.
 
 ## Status
 
