@@ -48,7 +48,7 @@ verification on a real Supervisor system. Docker Compose remains fully supported
 
 ## Image publishing
 
-The Home Assistant image workflow builds `linux/amd64` and `linux/arm64` from
+The container image workflow builds `linux/amd64` and `linux/arm64` from
 our Dockerfile and publishes a single multi-architecture image to
 `ghcr.io/kaliumsoft/plex2ceol-homeassistant`. Supervisor selects the architecture
 and pulls the tag matching `version` in `config.yaml`.
@@ -67,5 +67,8 @@ pull it without credentials. A public source repository does not automatically
 make a newly created GHCR package public. The package is linked to this repository
 through the image's source label.
 
-The Home Assistant image runs as root for its `/data` mount. Compose continues
-to build its regular nonroot image and does not depend on GHCR or this workflow.
+The workflow also publishes the normal nonroot image as
+`ghcr.io/kaliumsoft/plex2ceol`, with the same version, `latest`, and commit tags
+and both architectures. Only the Home Assistant variant receives `BUILD_VERSION`
+and runs as root for its `/data` mount. Each variant has its own build cache.
+Compose continues to build locally by default and does not depend on GHCR.

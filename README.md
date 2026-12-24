@@ -30,6 +30,10 @@ Transcoded downloads are buffered too, but cannot be resumed safely by byte rang
 Docker Compose is the primary installation method. An optional
 [Home Assistant app](DOCS.md) is available for Home Assistant OS / Hass.io.
 
+Prebuilt nonroot images for amd64 and ARM64 are also published at
+`ghcr.io/kaliumsoft/plex2ceol`, with `latest`, version, and `sha-<commit>` tags.
+The optional Home Assistant image uses the separate `plex2ceol-homeassistant` name.
+
 ## Quick start
 
 You need Docker with Compose, a Plex Media Server and a CEOL on the same network.
