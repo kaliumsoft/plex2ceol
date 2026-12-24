@@ -1,0 +1,12 @@
+# Only what the build needs.
+*
+!go.mod
+!go.sum
+!main.go
+!internal
+!web
+.env
+**/.env
+**/*.db
+**/*.db-wal
+**/*.db-shm

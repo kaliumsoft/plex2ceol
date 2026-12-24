@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta name="color-scheme" content="light dark">
+  <title>plex2ceol</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#view" id="skip">Skip to content</a>
+  <header class="top">
+    <nav aria-label="Main">
+      <a href="#/albums" data-nav="albums">Albums</a>
+      <a href="#/artists" data-nav="artists">Artists</a>
+      <a href="#/playlists" data-nav="playlists">Playlists</a>
+      <a href="#/genres" data-nav="genres">Genres</a>
+      <a href="#/search" data-nav="search">Search</a>
+      <a href="#/queue" data-nav="queue">Queue <span id="queue-count" class="num"></span></a>
+    </nav>
+  </header>
+
+  <div id="banners" role="status">
+    <p id="ban-app" class="banner" hidden></p>
+    <p id="ban-ceol" class="banner" hidden></p>
+    <p id="ban-plex" class="banner" hidden></p>
+    <p id="ban-play" class="banner" hidden><span></span> <button type="button" id="dismiss">Dismiss</button></p>
+  </div>
+
+  <div id="library-box" class="library" hidden>
+    <label for="library">Library</label>
+    <select id="library"></select>
+  </div>
+
+  <main id="view" tabindex="-1"></main>
+
+  <footer class="player" aria-label="Player">
+    <div id="toast" class="toast" role="status"></div>
+    <div class="now">
+      <a id="now-art" class="cover"></a>
+      <div class="now-text">
+        <p id="now-title"></p>
+        <p id="now-artist" class="muted"></p>
+      </div>
+    </div>
+    <div class="seek">
+      <span id="pos" class="num">0:00</span>
+      <input type="range" id="seek" min="0" max="1" step="1" value="0" aria-label="Position">
+      <span id="dur" class="num">0:00</span>
+    </div>
+    <div class="transport">
+      <button type="button" class="icon" id="prev" aria-label="Previous"></button>
+      <button type="button" class="icon primary" id="play" aria-label="Play"></button>
+      <button type="button" class="icon" id="stop" aria-label="Stop"></button>
+      <button type="button" class="icon" id="next" aria-label="Next"></button>
+    </div>
+    <div class="volume">
+      <span id="vol-icon"></span>
+      <input type="range" id="volume" min="0" max="100" step="1" value="0" aria-label="Volume">
+      <span id="vol-num" class="num"></span>
+    </div>
+  </footer>
+</body>
+</html>

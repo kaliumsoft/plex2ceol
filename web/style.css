@@ -1,0 +1,261 @@
+:root {
+  color-scheme: light dark;
+  --bg: #efe4fc;
+  --surface: #f9f8ff;
+  --text: #17122b;
+  --muted: #544e6b;
+  --line: #cdb9e6;
+  --control: #544e6b;
+  --accent: #2233a6;
+  --on-accent: #ffffff;
+  --warn-bg: #f6e7cd;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  scroll-padding: 6.5rem 0 13rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17122b;
+    --surface: #0e0a1d;
+    --text: #efe4fc;
+    --muted: #b8afd1;
+    --line: #453b66;
+    --control: #8f86ad;
+    --accent: #c9a4f4;
+    --on-accent: #17122b;
+    --warn-bg: #3a2e18;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+a { color: inherit; }
+h1 { font-size: 1.5rem; font-weight: 600; margin: 0 0 1rem; line-height: 1.25; }
+h2 { font-size: 1.1rem; font-weight: 600; margin: 1.5rem 0 .5rem; }
+p { margin: 0 0 .25rem; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+.muted { color: var(--muted); font-size: .875rem; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#view:focus, h1:focus:not(:focus-visible) { outline: none; }
+.skip { position: absolute; left: .5rem; top: -4rem; z-index: 5; background: var(--surface); padding: .75rem; }
+.skip:focus { top: .5rem; }
+
+/* Controls */
+button, select, input { font: inherit; color: inherit; }
+button, select, input[type="search"] {
+  min-height: 44px;
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  background: var(--surface);
+}
+button { padding: .5rem 1rem; cursor: pointer; font-weight: 500; }
+button:hover { border-color: var(--text); }
+button:active:not([aria-disabled="true"]) { transform: translateY(1px); background: var(--line); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.primary:active:not([aria-disabled="true"]) { background: var(--accent); filter: brightness(.85); }
+button.icon { width: 44px; height: 44px; flex: none; padding: 0; display: inline-grid; place-items: center; }
+button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; border-style: dashed; }
+button[aria-busy="true"] { cursor: progress; animation: busy 1s ease-in-out infinite; }
+input[aria-disabled="true"] { opacity: .4; cursor: not-allowed; }
+input[type="range"] { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); }
+svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+@keyframes busy { 50% { opacity: .4; } }
+
+/* Header */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  padding: 0 max(.5rem, calc(50% - 36rem));
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.top nav { display: grid; grid-template-columns: repeat(3, 1fr); }
+.top nav a,
+.tabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3em;
+  min-height: 44px;
+  padding: 0 .25rem;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.top nav a[aria-current="page"],
+.tabs a[aria-current="page"] { color: var(--text); border-color: var(--accent); font-weight: 600; }
+/* Focusing a control in a sticky bar must not scroll the page to "reveal" it. */
+:root:has(.top :focus, .player :focus) { scroll-padding: 0; }
+/* Six entries: two rows of three on a phone, one row where they fit. */
+@media (min-width: 40rem) {
+  :root { scroll-padding-top: 4rem; }
+  .top nav { grid-template-columns: repeat(6, 1fr); max-width: 44rem; }
+}
+.library { display: flex; align-items: center; justify-content: flex-end; gap: .5rem; width: 100%; max-width: 74rem; margin: 0 auto; padding: .5rem 1rem 0; }
+.library select { min-width: 0; max-width: 16rem; }
+
+.banner {
+  margin: 0;
+  padding: .5rem max(1rem, calc(50% - 36rem));
+  background: var(--warn-bg);
+  border-bottom: 1px solid var(--line);
+}
+.banner button { margin-left: .5rem; }
+
+main { flex: 1; width: 100%; max-width: 74rem; margin: 0 auto; padding: 1rem; min-width: 0; }
+
+/* Lists */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.25rem 1rem; }
+.grid > li { min-width: 0; }
+.card { display: flex; flex-direction: column; gap: .15rem; text-decoration: none; border-radius: 6px; }
+.card-title, .card-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.card-title { font-weight: 500; margin-top: .25rem; }
+.card:hover .card-title { text-decoration: underline; }
+.cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+  color: var(--muted);
+}
+.cover svg { width: 40%; height: 40%; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.album-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem 1.5rem; margin-bottom: 1.25rem; }
+.album-head > .cover { width: min(14rem, 45vw); }
+.album-head > div { flex: 1 1 16rem; min-width: 0; }
+.album-head h1 { margin-bottom: .25rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
+.queue { margin-top: 1rem; }
+.tabs { display: flex; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.tabs a { min-width: 6rem; padding: 0 1rem; }
+.played { display: none; }
+.was-played:not(.current) .played { display: inline; }
+.track > .cover { width: 48px; flex: none; }
+/* The buttons above the albums of an artist or genre. */
+.actions + .grid, .actions + div > .grid { margin-top: 1.25rem; }
+/* Up to 1000 rows: skip layout of those off screen. The padding keeps focus outlines from being clipped. */
+.queue > li { content-visibility: auto; contain-intrinsic-size: auto 61px; padding-inline: .375rem; flex-wrap: wrap; }
+.row-actions { display: flex; gap: .5rem; }
+.move-menu { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; width: 100%; padding-bottom: .375rem; }
+.move-menu button { min-width: 5rem; }
+/* Three buttons beside the title leave it too little room on a phone. */
+@media (max-width: 30rem) {
+  .queue > li { contain-intrinsic-size: auto 110px; }
+  .queue .row-actions { width: 100%; justify-content: flex-end; }
+}
+.links { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); column-gap: 1.5rem; margin-top: 1rem; }
+.links a { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line); text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+
+.track { display: flex; align-items: center; gap: .5rem; padding: .375rem 0; border-bottom: 1px solid var(--line); }
+.track-number { width: 1.75rem; flex: none; text-align: right; color: var(--muted); }
+.track-number:empty { display: none; }
+.track-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.meta { display: flex; flex-wrap: wrap; gap: 0 .5rem; font-size: .8rem; }
+.converted { color: var(--accent); font-weight: 600; }
+.track.current { box-shadow: inset 3px 0 var(--accent); background: var(--surface); }
+.marker { color: var(--accent); font-size: .875rem; font-weight: 600; }
+
+.search label { display: block; margin-bottom: .25rem; }
+.search div { display: flex; gap: .5rem; margin-bottom: 1rem; max-width: 34rem; }
+.search input { flex: 1; min-width: 0; padding: 0 .75rem; }
+
+.empty { color: var(--muted); margin: 1rem 0; }
+.problem { margin: 1rem 0; }
+.problem p { margin-bottom: .5rem; }
+.more { display: block; margin: 1.5rem auto; }
+.loading { display: flex; align-items: center; gap: .6rem; color: var(--muted); margin: 1rem 0; }
+.loading::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* Player */
+.player {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "now now" "seek seek" "transport volume";
+  align-items: center;
+  gap: 0 .75rem;
+  padding: .5rem max(.75rem, calc(50% - 36rem)) max(.5rem, env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.toast {
+  position: absolute;
+  left: .75rem;
+  right: .75rem;
+  bottom: calc(100% + .5rem);
+  width: fit-content;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: .6rem .9rem;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  pointer-events: none;
+}
+.toast:empty { padding: 0; }
+.now { grid-area: now; display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.now .cover { width: 48px; flex: none; }
+.now-text { min-width: 0; }
+.now-text p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#now-title { font-weight: 600; }
+.seek { grid-area: seek; display: flex; align-items: center; gap: .6rem; font-size: .875rem; }
+.transport { grid-area: transport; display: flex; gap: .25rem; }
+.volume { grid-area: volume; display: flex; align-items: center; gap: .4rem; min-width: 0; font-size: .875rem; }
+#vol-num { min-width: 3ch; text-align: right; }
+@media (max-width: 22.4rem) {
+  .volume svg { display: none; }
+  .track > .cover { width: 40px; }
+  .player { gap: 0 .4rem; padding-left: .5rem; padding-right: .5rem; }
+  .top nav a { font-size: .9rem; }
+}
+@media (min-width: 56rem) {
+  .player {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-areas: "now transport volume" "now seek volume";
+    gap: 0 1.5rem;
+  }
+  .transport { justify-content: center; }
+  .now .cover { width: 64px; }
+}
+@media (max-height: 30rem) {
+  .now .cover { display: none; }
+  .top { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+  button:active { transform: none; }
+}
+
+button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }

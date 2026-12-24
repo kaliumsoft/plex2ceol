@@ -1,0 +1,24 @@
+services:
+  plex2ceol:
+    build: .
+    image: plex2ceol:latest
+    # Host networking, because UPnP discovery is multicast and does not cross a Docker bridge.
+    network_mode: host
+    # Bridge instead: remove the line above, set CEOL_HOST and PUBLIC_URL in .env, and uncomment:
+    # ports:
+    #   - "6060:6060"
+    # environment:
+    #   CEOL_HOST: 192.168.1.30
+    #   PUBLIC_URL: http://192.168.1.20:6060   # the Docker machine, as the CEOL sees it
+    env_file: .env
+    volumes:
+      - data:/data   # queue and play history
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:
