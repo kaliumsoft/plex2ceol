@@ -114,6 +114,17 @@ func newFakePlex(t *testing.T) *fakePlex {
 		}
 		io.WriteString(w, `{"MediaContainer":{"Directory":[`+list+`]}}`)
 	})
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"MediaContainer":{"machineIdentifier":"test-server"}}`)
+	})
+	mux.HandleFunc("POST /playlists", func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		if q.Get("type") != "audio" || q.Get("smart") != "0" || q.Get("title") != "A & B" ||
+			q.Get("uri") != "server://test-server/com.plexapp.plugins.library/library/metadata/2,1,2" {
+			t.Errorf("create playlist: %s", r.URL.RawQuery)
+		}
+		send(w, playlists["30"])
+	})
 	mux.HandleFunc("/playlists", func(w http.ResponseWriter, r *http.Request) {
 		if q := r.URL.Query(); q.Get("playlistType") != "audio" || q.Get("sectionID") != "3" {
 			t.Errorf("playlists query: %s", r.URL.RawQuery)
@@ -347,6 +358,8 @@ func TestBadRequests(t *testing.T) {
 		{"POST", "/api/play", `{"trackIds":[]}`, 400},
 		{"POST", "/api/play", `{"trackIds":["1"],"start":1}`, 400},
 		{"POST", "/api/play", `{"trackIds":["99"]}`, 404},
+		{"POST", "/api/queue/playlist", `{"title":" "}`, 400},
+		{"POST", "/api/queue/playlist", `{"title":"Empty"}`, 409},
 		{"POST", "/api/queue", tooMany, 400},
 		{"POST", "/api/queue", `{"trackIds":["` + strings.Repeat("1", maxBody) + `"]}`, 400},
 		{"POST", "/api/volume", `{}`, 400},
@@ -595,6 +608,15 @@ func TestGenreAlbumsQueryOrder(t *testing.T) {
 	const want = "/all?type=9&push=1&album.genre=5&or=1&artist.genre=5&pop=1&sort=titleSort&X-Plex-Container-Start=10&X-Plex-Container-Size=20"
 	if a.plex.count(want) != 1 {
 		t.Fatalf("requests %v", a.plex.requests)
+	}
+}
+
+func TestSaveQueueAsPlaylist(t *testing.T) {
+	a := newApp(t)
+	before, _ := a.call("POST", "/api/queue", `{"trackIds":["2","1","2"]}`)
+	after, _ := a.call("POST", "/api/queue/playlist", `{"title":" A & B "}`)
+	if a.plex.count("POST /playlists?") != 1 || after.QueueRev != before.QueueRev {
+		t.Fatal("expected one new playlist and the original queue")
 	}
 }
 

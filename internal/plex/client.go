@@ -97,7 +97,7 @@ func (c *Client) setStatus(err error) {
 	}
 }
 
-func (c *Client) do(ctx context.Context, path string, q url.Values, header http.Header) (*http.Response, error) {
+func (c *Client) do(ctx context.Context, method, path string, q url.Values, header http.Header) (*http.Response, error) {
 	// Paths come from Plex; one not starting with "/" could move the token to another host.
 	if !strings.HasPrefix(path, "/") {
 		return nil, ErrNotFound
@@ -106,7 +106,7 @@ func (c *Client) do(ctx context.Context, path string, q url.Values, header http.
 	if len(q) > 0 {
 		u += "?" + q.Encode()
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	req, err := http.NewRequestWithContext(ctx, method, u, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -120,7 +120,11 @@ func (c *Client) do(ctx context.Context, path string, q url.Values, header http.
 	return c.http.Do(req)
 }
 
-func (c *Client) get(ctx context.Context, path string, q url.Values) (mc container, err error) {
+func (c *Client) get(ctx context.Context, path string, q url.Values) (container, error) {
+	return c.request(ctx, http.MethodGet, path, q)
+}
+
+func (c *Client) request(ctx context.Context, method, path string, q url.Values) (mc container, err error) {
 	tctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 	defer func() {
@@ -128,7 +132,7 @@ func (c *Client) get(ctx context.Context, path string, q url.Values) (mc contain
 			c.setStatus(err)
 		}
 	}()
-	resp, err := c.do(tctx, path, q, http.Header{"Accept": {"application/json"}})
+	resp, err := c.do(tctx, method, path, q, http.Header{"Accept": {"application/json"}})
 	if err != nil {
 		return mc, err
 	}
@@ -180,11 +184,11 @@ func (c *Client) streamOnce(ctx context.Context, t Track, rangeHeader, ifRange s
 		h.Set("If-Range", ifRange)
 	}
 	if !t.Transcoded {
-		return c.do(ctx, t.PartKey, nil, h)
+		return c.do(ctx, http.MethodGet, t.PartKey, nil, h)
 	}
 	// The transcoder picks its client profile by platform and may refuse an unknown one.
 	h.Set("X-Plex-Platform", "Chrome")
-	return c.do(ctx, "/music/:/transcode/universal/start.mp3", url.Values{
+	return c.do(ctx, http.MethodGet, "/music/:/transcode/universal/start.mp3", url.Values{
 		"path": {"/library/metadata/" + t.ID}, "mediaIndex": {"0"}, "partIndex": {"0"},
 		"protocol": {"http"}, "directPlay": {"0"}, "directStream": {"0"},
 		"musicBitrate": {"320"}, "session": {rand.Text()},
@@ -218,7 +222,7 @@ func (c *Client) photo(ctx context.Context, thumb string) (*http.Response, error
 		return nil, ErrNotFound
 	}
 	// Originals are too heavy for an album grid and for the CEOL.
-	return c.do(ctx, "/photo/:/transcode", url.Values{
+	return c.do(ctx, http.MethodGet, "/photo/:/transcode", url.Values{
 		"width": {"480"}, "height": {"480"}, "minSize": {"1"}, "upscale": {"0"}, "url": {thumb},
 	}, nil)
 }

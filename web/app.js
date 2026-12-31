@@ -669,6 +669,16 @@ function queueView() {
         },
       }, 'Shuffle'),
       h('button', {
+        type: 'button', 'data-key': 'save',
+        onclick: async (e) => {
+          const title = prompt('Name the new Plex playlist')?.trim();
+          if (title === '') return toast('Enter a playlist name');
+          if (title && await press(e.currentTarget, '/api/queue/playlist', { title })) {
+            toast(`Saved “${title}” to Plex`);
+          }
+        },
+      }, 'Save as Plex playlist'),
+      h('button', {
         type: 'button', 'data-key': 'clear',
         onclick: (e) => {
           if (confirm(`Clear all ${count(state.queue.length, 'track')} from the queue? Playback stops.`)) {
