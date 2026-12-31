@@ -245,11 +245,30 @@ func TestReorderAtTrackEnd(t *testing.T) {
 			}
 			next := p.State().Queue[1]
 			close(release)
-			waitFor(t, "the next track", func() bool { s := p.State(); return s.Index == 1 && s.State == playing })
+			waitFor(t, "the next track", func() bool {
+				s := p.State()
+				return s.Index == 0 && s.State == playing && s.Queue[0].EntryID == next.EntryID
+			})
 			if uri := fake.Get().URI; !strings.Contains(uri, next.token) || fake.Count("SetAVTransportURI") != 2 {
 				t.Fatalf("played %s, calls %v", uri, fake.Get().Calls)
 			}
 		})
+	}
+}
+
+func TestFinishedEntryLeavesQueue(t *testing.T) {
+	p := idle("aa", 0)
+	for _, want := range []string{"a", ""} {
+		p.state, p.position, p.duration = playing, 200, 200
+		p.playedAt = time.Now()
+		rev := p.State().QueueRev
+		p.apply("STOPPED", "", 200, 200)
+		if order(p) != want || p.State().QueueRev == rev {
+			t.Fatalf("remaining queue %q, want %q", order(p), want)
+		}
+	}
+	if p.state != stopped || p.index != -1 {
+		t.Fatal(p.State())
 	}
 }
 
@@ -260,10 +279,10 @@ func TestRepeatQueue(t *testing.T) {
 		p.state, p.position, p.duration = playing, 200, 200
 		p.playedAt = time.Now()
 		p.apply("STOPPED", "", 200, 200)
-		if enabled && (p.index != 0 || p.state != loading) {
+		if enabled && (p.index != 0 || p.state != loading || order(p) != "ab") {
 			t.Fatal("queue did not repeat")
 		}
-		if !enabled && p.state != stopped {
+		if !enabled && (p.state != stopped || p.index != -1 || order(p) != "a") {
 			t.Fatal("queue did not stop")
 		}
 		if p.State().Repeat != enabled {

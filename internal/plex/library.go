@@ -3,6 +3,8 @@ package plex
 import (
 	"cmp"
 	"context"
+	"errors"
+	"net/http"
 	"net/url"
 	"slices"
 	"strconv"
@@ -63,10 +65,11 @@ type Results struct {
 }
 
 type container struct {
-	TotalSize int
-	Directory []struct{ Key, Type, Title string }
-	Metadata  []metadata
-	Hub       []struct {
+	MachineIdentifier string
+	TotalSize         int
+	Directory         []struct{ Key, Type, Title string }
+	Metadata          []metadata
+	Hub               []struct {
 		Type     string
 		Metadata []metadata
 	}
@@ -229,6 +232,21 @@ func (c *Client) Genres(ctx context.Context, library string) ([]Genre, error) {
 		return cmp.Or(strings.Compare(strings.ToLower(a.Title), strings.ToLower(b.Title)), strings.Compare(a.ID, b.ID))
 	})
 	return out, nil
+}
+
+func (c *Client) CreatePlaylist(ctx context.Context, title string, ids []string) error {
+	server, err := c.get(ctx, "/", nil)
+	if err != nil {
+		return err
+	}
+	if server.MachineIdentifier == "" {
+		return errors.New("missing Plex server identifier")
+	}
+	uri := "server://" + server.MachineIdentifier + "/com.plexapp.plugins.library/library/metadata/" + strings.Join(ids, ",")
+	_, err = c.request(ctx, http.MethodPost, "/playlists", url.Values{
+		"type": {"audio"}, "smart": {"0"}, "title": {title}, "uri": {uri},
+	})
+	return err
 }
 
 func (c *Client) Playlists(ctx context.Context, library string) ([]Playlist, error) {

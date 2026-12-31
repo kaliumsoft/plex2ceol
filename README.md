@@ -16,8 +16,13 @@ still to come, and Move on each entry puts it first, last or one step up or down
 
 On the Queue page, Play next moves an entry immediately after the current track.
 Drag tracks above or below another entry to reorder them, or use the Move buttons.
-Repeat queue loops back to the first track after the last finishes. Repeat defaults
-to off after an app restart.
+Choose **Save as Plex playlist** and enter a name to save the current queue in
+order under the account that owns `PLEX_TOKEN`. Save before playback to keep
+the full list.
+
+Each track leaves the queue when it finishes. Skipped tracks stay in the queue.
+Repeat queue keeps all entries and loops back to the first track after the last
+finishes. Repeat defaults to off after an app restart.
 
 The queue and the play history are kept, so they are still there after a restart.
 

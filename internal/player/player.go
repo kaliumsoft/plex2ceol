@@ -318,13 +318,18 @@ func (p *Player) apply(transport, uri string, position, duration int) {
 		slog.Info("renderer stopped playback", "track", cur.ID, "entry", cur.EntryID, "state", p.state, "transport", transport, "position", p.position, "reported_position", position, "duration", p.duration, "since_playing", time.Since(p.playedAt), "ended", ended, "repeat", p.repeat, "index", p.index, "queue_length", len(p.queue))
 		if !ended {
 			slog.Warn("playback stopped before a confirmed track end", "track", cur.ID, "position", p.position, "duration", p.duration)
-		}
-		if ended && p.index+1 < len(p.queue) {
-			p.load(p.index + 1)
-		} else if ended && p.repeat {
-			p.load(0)
-		} else {
 			p.halt()
+		} else if p.repeat {
+			p.load((p.index + 1) % len(p.queue))
+		} else {
+			p.queue = slices.Delete(p.queue, p.index, p.index+1)
+			p.edited()
+			if p.index < len(p.queue) {
+				p.load(p.index)
+			} else {
+				p.halt()
+				p.index = -1
+			}
 		}
 		return
 	}

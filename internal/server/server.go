@@ -70,6 +70,7 @@ func routes(px *plex.Client, pl *player.Player, web fs.FS) http.Handler {
 	mux.HandleFunc("GET /api/history", s.history)
 	mux.HandleFunc("POST /api/play", s.play)
 	mux.HandleFunc("POST /api/queue", s.enqueue)
+	mux.HandleFunc("POST /api/queue/playlist", s.savePlaylist)
 	mux.HandleFunc("POST /api/queue/shuffle", s.shuffle)
 	mux.HandleFunc("POST /api/queue/repeat", s.repeat)
 	mux.HandleFunc("POST /api/queue/{entryId}/move", s.move)
@@ -441,6 +442,30 @@ func (s *server) remove(w http.ResponseWriter, r *http.Request) {
 func (s *server) clear(w http.ResponseWriter, r *http.Request) {
 	s.player.Clear()
 	s.reply(w, r, nil)
+}
+
+func (s *server) savePlaylist(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Title string `json:"title"`
+	}
+	if !body(w, r, &req) {
+		return
+	}
+	title := strings.TrimSpace(req.Title)
+	if title == "" {
+		writeError(w, http.StatusBadRequest, "enter a playlist name")
+		return
+	}
+	queue := s.player.State().Queue
+	if len(queue) == 0 {
+		writeError(w, http.StatusConflict, "the queue is empty")
+		return
+	}
+	ids := make([]string, len(queue))
+	for i, item := range queue {
+		ids[i] = item.ID
+	}
+	s.reply(w, r, s.plex.CreatePlaylist(r.Context(), title, ids))
 }
 
 func (s *server) shuffle(w http.ResponseWriter, r *http.Request) {

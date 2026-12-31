@@ -107,7 +107,10 @@ func TestPlayAndAutoAdvance(t *testing.T) {
 		t.Fatalf("URI %s, metadata %s", first, fake.Get().Metadata)
 	}
 	deviceStops(fake)
-	waitFor(t, "second track", func() bool { s := p.State(); return s.Index == 1 && s.State == playing })
+	waitFor(t, "second track", func() bool {
+		s := p.State()
+		return s.Index == 0 && len(s.Queue) == 2 && s.Queue[0].ID == "2" && s.State == playing
+	})
 	if fake.Get().URI == first || fake.Count("SetAVTransportURI") != 2 {
 		t.Fatalf("calls %v", fake.Get().Calls)
 	}
@@ -136,7 +139,10 @@ func TestZeroPositionAtEndStillAdvances(t *testing.T) {
 		t.Fatalf("state %s, position %d", s.State, s.Position)
 	}
 	deviceStops(fake)
-	waitFor(t, "second track", func() bool { s := p.State(); return s.Index == 1 && s.State == playing })
+	waitFor(t, "second track", func() bool {
+		s := p.State()
+		return s.Index == 0 && len(s.Queue) == 2 && s.Queue[0].ID == "2" && s.State == playing
+	})
 }
 
 // A poll that read the old position is still in flight when the user goes back to the start.
