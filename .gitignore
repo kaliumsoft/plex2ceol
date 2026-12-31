@@ -1,5 +1,6 @@
 .env
 /plex2ceol
+/dist/
 *.db
 *.db-wal
 *.db-shm

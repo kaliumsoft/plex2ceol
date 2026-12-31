@@ -22,7 +22,11 @@ Home Assistant Container users should use Docker Compose instead.
 If the repository was added before a metadata update, use the app store menu
 to check for updates, then reload the store.
 
-The app supports amd64 and aarch64. It uses host networking for UPnP discovery
+The app runs on amd64 (x86_64) and aarch64 (ARM64). Images are also built for
+older armhf (ARMv6), armv7 and i386 installations. Home Assistant
+[ended 32-bit support in 2025.12](https://www.home-assistant.io/blog/2025/12/03/release-202512/).
+
+The app uses host networking for UPnP discovery
 and for the CEOL to fetch audio. TCP port 6060 must be free. Avoid running the
 Compose player and this app against the same CEOL at the same time.
 
@@ -60,13 +64,14 @@ verification on a real Supervisor system. Docker Compose remains fully supported
 
 ## Image publishing
 
-The container image workflow builds `linux/amd64` and `linux/arm64` from
+The container image workflow builds `linux/amd64`, `linux/arm64`, `linux/arm/v6`,
+`linux/arm/v7` and `linux/386` from
 our Dockerfile and publishes a single multi-architecture image to
 `ghcr.io/kaliumsoft/plex2ceol-homeassistant`. Supervisor selects the architecture
 and pulls the tag matching `version` in `config.yaml`.
 
 Pushes to `master` affecting the app publish the configured version, `latest`,
-and a `sha-<commit>` tag. Pull requests build both architectures without
+and a `sha-<commit>` tag. Pull requests build all five architectures without
 publishing. The workflow can also be started manually. It uses GitHub's built-in
 `GITHUB_TOKEN` with package write permission, with no registry password to store.
 
@@ -81,7 +86,7 @@ through the image's source label.
 
 The workflow also publishes the normal nonroot image as
 `ghcr.io/kaliumsoft/plex2ceol`, with the same version, `latest`, and commit tags
-and both architectures. Only the Home Assistant variant receives `BUILD_VERSION`
+and all five architectures. Only the Home Assistant variant receives `BUILD_VERSION`
 and runs as root for its `/data` mount. Each variant has its own build cache.
 Compose continues to build locally by default and does not depend on GHCR.
 

@@ -1,6 +1,6 @@
 # Optional Home Assistant app metadata. Docker Compose remains the main setup.
 name: plex2ceol
-version: "0.2.0"
+version: "0.2.1"
 slug: plex2ceol
 image: ghcr.io/kaliumsoft/plex2ceol-homeassistant
 description: Play Plex music on a Denon CEOL with a web remote and persistent queue
@@ -8,6 +8,9 @@ url: https://github.com/kaliumsoft/plex2ceol
 arch:
   - amd64
   - aarch64
+  - armhf
+  - armv7
+  - i386
 stage: experimental
 startup: application
 boot: manual

@@ -35,7 +35,7 @@ Transcoded downloads are buffered too, but cannot be resumed safely by byte rang
 Docker Compose is the primary installation method. An optional
 [Home Assistant app](DOCS.md) is available for Home Assistant OS / Hass.io.
 
-Prebuilt nonroot images for amd64 and ARM64 are also published at
+Prebuilt nonroot images for x86_64, ARM64, ARMv6, ARMv7 and 32-bit x86 are published at
 `ghcr.io/kaliumsoft/plex2ceol`, with `latest`, version, and `sha-<commit>` tags.
 The optional Home Assistant image uses the separate `plex2ceol-homeassistant` name.
 
@@ -145,3 +145,8 @@ The token gives access to your server. Keep `.env` private.
 - One play or "Add to queue" of an artist, playlist or genre loads at most 1000
   tracks.
 - Jellyfin is not supported yet.
+
+## License
+
+plex2ceol is licensed under the [GNU AGPL v3.0](LICENSE). If you run a modified
+version as a network service, you must offer its source to its users.
