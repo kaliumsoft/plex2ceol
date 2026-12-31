@@ -4,13 +4,16 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-ARG TARGETOS TARGETARCH
-RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /plex2ceol .
+ARG TARGETOS TARGETARCH TARGETVARIANT
+RUN if [ "$TARGETARCH" = arm ]; then export GOARM=${TARGETVARIANT#v}; fi; \
+    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /plex2ceol .
 # distroless has no shell, so the data directory is made here.
 RUN mkdir /data
 
-# distroless/static has the CA certificates that an https Plex needs.
-FROM gcr.io/distroless/static-debian12:nonroot
+# Use the build host's certificates and account files even for ARMv6 and i386.
+FROM --platform=$BUILDPLATFORM gcr.io/distroless/static-debian12:nonroot AS runtime
+FROM scratch
+COPY --from=runtime / /
 COPY --from=build /plex2ceol /plex2ceol
 # Owned by the app's user; a new named volume mounted here inherits that.
 COPY --from=build --chown=65532:65532 /data /data
